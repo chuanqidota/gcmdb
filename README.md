@@ -1,3 +1,5 @@
+
+
 # GCMDB
 
 Golang CMDB（配置管理数据库）—— 通用 IT 资产管理系统，支持动态模型定义、实例管理、关系拓扑、全文检索、审计日志，开箱即用。
@@ -390,7 +392,7 @@ gcmdb/
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/model/:range` | 模型查询（all/group/single/relation/relation-type） |
-| GET | `/instance/:action` | 实例查询（fulltext/search/detail/topology/source/target/direct） |
+| GET | `/instance/:action` | 实例查询（detail/topology/source/target/related/direct；fulltext/search 使用 POST） |
 | POST | `/instance/:action` | 实例写入（create/update/delete） |
 | POST | `/instance-relation/:action` | 实例关系（create/delete） |
 
