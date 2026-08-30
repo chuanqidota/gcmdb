@@ -69,23 +69,30 @@ export const useModelsStore = defineStore('models', () => {
   const relationTypes = ref([])   // 关系类型
   const loading = ref(false)
   const loaded = ref(false)
+  let pendingPromise = null       // Review 修正：并发去重
 
   async function fetchModels() {
     if (loaded.value && !loading.value) return
+    // Review 修正：防止并发调用触发多次请求
+    if (pendingPromise) return pendingPromise
     loading.value = true
-    try {
-      const [modelsRes, groupsRes, typesRes] = await Promise.all([
-        getAllModels(),
-        getModelGroups(),
-        getModelRelationTypes(),
-      ])
-      models.value = (modelsRes.data || []).filter(m => m.is_usable !== false)
-      groups.value = groupsRes.data || []
-      relationTypes.value = typesRes.data || []
-      loaded.value = true
-    } finally {
-      loading.value = false
-    }
+    pendingPromise = (async () => {
+      try {
+        const [modelsRes, groupsRes, typesRes] = await Promise.all([
+          getAllModels(),
+          getModelGroups(),
+          getModelRelationTypes(),
+        ])
+        models.value = (modelsRes.data || []).filter(m => m.is_usable !== false)
+        groups.value = groupsRes.data || []
+        relationTypes.value = typesRes.data || []
+        loaded.value = true
+      } finally {
+        loading.value = false
+        pendingPromise = null
+      }
+    })()
+    return pendingPromise
   }
 
   // 仅标记失效，下次 fetchModels 时重新请求
@@ -101,6 +108,8 @@ export const useModelsStore = defineStore('models', () => {
 
 **关键设计决策**：
 - 统一使用 `api/search.js` 的 OpenAPI 接口（Bearer token 认证），返回全量数据
+- **已验证**：`getAllModels()` 返回的字段包含 `id, group_id, group_name, alias, name, description, is_usable, icon, order`（后端 SQL 确认），满足 instance 页 `buildTree()` 对 `group_id` 的依赖
+- store 过滤 `is_usable !== false`：model-manage 的模型表格仍使用自己的 `listModel()` 分页 API（可展示停用模型），store 仅用于下拉选择器（应只展示启用模型）
 - `listModel()`（cookie 认证，分页）仍由 model-manage/instance 的分页表格独立使用
 - `invalidate()` 不清空数据，后台静默刷新
 
@@ -498,6 +507,8 @@ views/instance/
 - 添加关系弹窗（`showRelationDialog` + 内嵌 `el-dialog`）
   - 注：添加关系弹窗需要获取目标模型实例列表，组件内部自行调用 `listInstance` API
 
+**展开行处理**（Review 修正）：`<el-table>` 的 `@expand-change` 事件保留在 instance/index.vue 中。当行展开时，parent 调用 composable 的 `loadRelations(row)` 加载数据到 `relationCache`。InstanceRelationPanel 通过接收的 `relationCache` 引用读取数据并管理后续操作（Tab 切换、CRUD）。数据流：parent 触发初始加载 → composable 写入 cache → 子组件读取并管理。
+
 **带走的样式**：`.relation-panel`, `.relation-panel-header`, `.relation-tabs-inline`, `.relation-panel-actions`, `.tab-label`, `.tab-direction`, `.tab-badge`, `.relation-pagination`, `.relation-empty`
 
 ---
@@ -623,7 +634,9 @@ watch(() => props.modelId, async (id) => {
 }, { immediate: true })
 ```
 
-**send 的样式**：Drawer 内的全部样式（`.detail-header`, `.field-group-list`, `.field-group-header`, `.section-header`）
+> **Review 修正**：`loadRelationOptions()` 暂保持原样调用内部 API（`listModel` + `listModelRelationType`），不从 store 读取。保守方案避免字段不一致风险。后续确认 `getAllModels()` 字段完整性后可优化为读 store。
+
+**带走的样式**：Drawer 内的全部样式（`.detail-header`, `.field-group-list`, `.field-group-header`, `.section-header`）
 
 ---
 
@@ -752,3 +765,13 @@ watch(() => props.modelId, async (id) => {
 | I | keep-alive + v-if 合法性 | 确认 Vue 3 中可行 |
 | J | apiConditions 字段名 value vs val 不统一 | Step 2 中统一 useApiDebug 为 `val`，buildWhere 简化为只支持 `val` |
 | K | InstanceTab 获取 groups 方式 | 直接从 store 读取，减少 prop drilling |
+
+### Review Round 4：并发安全与字段验证（5 个修正）
+
+| # | 问题 | 修正 |
+|---|------|------|
+| L | `fetchModels()` 并发调用未去重 | 增加 pendingPromise 去重机制 |
+| M | store `getAllModels()` 字段完整性未验证 | 已验证后端 SQL：返回 `group_id, group_name` 等全部字段，满足 instance 页 buildTree 依赖 |
+| N | InstanceRelationPanel `onExpandChange` 归属不明确 | 明确：parent 处理展开事件触发初始加载，子组件接管后续 CRUD |
+| O | typo "send 的样式" | 修正为 "带走的样式" |
+| P | ModelDetailDrawer `loadRelationOptions` 可优化 | 保守方案：暂保持调用内部 API，后续可改为读 store |
