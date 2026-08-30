@@ -217,7 +217,7 @@ function toggleSelectAll(checked) {
 // Tab 切换
 function onTabChange(modelId) {
   if (props.tabChangeHandler) {
-    props.tabChangeHandler(props.instanceId, modelId)
+    props.tabChangeHandler({ id: props.instanceId }, modelId)
   }
 }
 
@@ -242,6 +242,7 @@ async function handleBatchDelete() {
   const ids = currentTabSelectedIds.value
   if (!ids.length) return
   await ElMessageBox.confirm(`确定删除选中的 ${ids.length} 条关系？`, '确认删除', { type: 'warning' })
+  const succeeded = []
   for (const targetInstId of ids) {
     const sourceModelId = group.direction === 'source' ? props.currentModel.id : group.model_id
     const targetModelId = group.direction === 'source' ? group.model_id : props.currentModel.id
@@ -249,10 +250,15 @@ async function handleBatchDelete() {
     const targetId = group.direction === 'source' ? targetInstId : props.instanceId
     try {
       await deleteInstanceRelationByKeys({ source_model_id: sourceModelId, target_model_id: targetModelId, source_id: sourceId, target_id: targetId })
+      succeeded.push(targetInstId)
     } catch { /* skip */ }
   }
-  ElMessage.success('批量删除成功')
-  removeRelationFromCache(group, ids)
+  if (succeeded.length) {
+    ElMessage.success(`成功删除 ${succeeded.length} 条关系`)
+    removeRelationFromCache(group, succeeded)
+  } else {
+    ElMessage.error('删除失败')
+  }
 }
 
 // 当前激活的 group

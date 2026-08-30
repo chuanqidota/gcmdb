@@ -224,6 +224,7 @@ const handleDeleteGroup = async (group) => {
   if (selectedGroupId.value === group.id) selectedGroupId.value = null
   loadGroups()
   loadModels()
+  store.invalidate()
 }
 
 // ===== 模型列表 =====
@@ -347,7 +348,11 @@ const onRowClick = (row) => {
 
 // ===== 初始化 =====
 onMounted(async () => {
-  await Promise.all([loadGroups(), loadModels(), loadUngroupedCount(), store.fetchModels()])
+  try {
+    await Promise.all([loadGroups(), loadModels(), loadUngroupedCount(), store.fetchModels()])
+  } catch {
+    // individual loaders have their own error handling
+  }
 })
 </script>
 

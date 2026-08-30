@@ -333,7 +333,11 @@ watch(() => props.modelId, async (id) => {
   if (!id) return
   detailTab.value = 'fields'
   selectedFieldGroup.value = null
-  await Promise.all([loadDetail(id), loadRelationOptions()])
+  try {
+    await Promise.all([loadDetail(id), loadRelationOptions()])
+  } catch {
+    // loadDetail/loadRelationOptions have internal error handling
+  }
 }, { immediate: true })
 
 const loadDetail = async (modelId) => {
