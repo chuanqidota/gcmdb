@@ -793,3 +793,14 @@ watch(() => props.modelId, async (id) => {
 | V | Moderate | `useConditionBuilder.buildWhere()` 对 conditions 数组原地排序，触发不必要的 reactive 更新 | 改为 `[...conds].sort()` 创建副本后再排序 |
 | W | Low | `ModelDetailDrawer.loadRelationOptions` 绕过 store 直接调用 `listModel({limit:1000})` | 保持现状（保守方案，spec §Step 6 已说明） |
 | X | Low | `useInstance.js` 中 `loadInstRelations` 与 `loadRelDrawerRelations` 逻辑重复 | 记录为后续优化项（不影响功能） |
+
+### Review Round 7：第二轮 Code Review（6 个修正）
+
+| # | 严重度 | 问题 | 修正 |
+|---|--------|------|------|
+| Y | Critical | `InstanceRelationPanel.onTabChange` 传 `props.instanceId`（Number）给 parent 的 `onTabChange(row, modelId)`，parent 访问 `row.id` 得到 `undefined` | 改为传 `{ id: props.instanceId }` |
+| Z | Moderate | `handleBatchDelete` 无论成功/失败都显示"批量删除成功"并清除所有 ID | 跟踪成功删除的 ID，仅移除已成功的，失败时显示错误 |
+| AA | Moderate | `@relations-updated` handler 为空函数 `() => {}`，创建关系后面板不刷新 | 改为 `loadRelations(row)` 重新加载 |
+| AB | Moderate | `handleDeleteGroup` 缺少 `store.invalidate()`，其他写操作都有 | 添加 `store.invalidate()` |
+| AC | Moderate | `ModelDetailDrawer` watch 中 `Promise.all` 无 try/catch，任一 API 失败导致整个 drawer 加载崩溃 | 添加 try/catch |
+| AD | Moderate | `model-manage` onMounted 的 `Promise.all` 无 try/catch，store.fetchModels 失败导致其他成功数据被丢弃 | 添加 try/catch |
