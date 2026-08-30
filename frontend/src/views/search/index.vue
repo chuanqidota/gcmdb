@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useModelsStore } from '../../stores/models'
 import FulltextTab from './tabs/FulltextTab.vue'
