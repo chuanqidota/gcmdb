@@ -85,7 +85,7 @@
                   :model-relations="modelRelations"
                   :all-models="allModels"
                   :tab-change-handler="onTabChange"
-                  @relations-updated="loadRelations(row)"
+                  @relations-updated="() => loadRelations(row)"
                 />
               </template>
             </el-table-column>

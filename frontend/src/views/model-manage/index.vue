@@ -100,7 +100,7 @@
       :model-id="expandedModelId"
       :model="expandedModel"
       @close="expandedModelId = null"
-      @updated="() => {}"
+      @updated="loadModels"
     />
 
     <!-- 分组对话框 -->

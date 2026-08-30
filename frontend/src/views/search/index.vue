@@ -27,6 +27,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useModelsStore } from '../../stores/models'
 import FulltextTab from './tabs/FulltextTab.vue'
 import InstanceTab from './tabs/InstanceTab.vue'
@@ -35,7 +36,7 @@ import ApiDebugTab from './tabs/ApiDebugTab.vue'
 import LlmSearchTab from './tabs/LlmSearchTab.vue'
 
 const store = useModelsStore()
-store.fetchModels()
+store.fetchModels().catch(() => ElMessage.error('加载模型列表失败'))
 
 const allModels = computed(() => store.models)
 const allModelGroups = computed(() => store.groups)

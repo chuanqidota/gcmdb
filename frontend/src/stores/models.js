@@ -37,7 +37,7 @@ export const useModelsStore = defineStore('models', () => {
   // 不清空现有数据，避免读取方短暂拿到空数组
   function invalidate() {
     loaded.value = false
-    fetchModels()
+    return fetchModels()
   }
 
   return { models, groups, relationTypes, loading, loaded, fetchModels, invalidate }
