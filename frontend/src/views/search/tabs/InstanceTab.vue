@@ -192,7 +192,7 @@
 </template>
 
 <script setup>
-import { toRef, computed } from 'vue'
+import { toRef, computed, onDeactivated } from 'vue'
 import { Search, ArrowRight, Close } from '@element-plus/icons-vue'
 import { useInstance } from '../composables/useInstance'
 import { useTopology } from '../composables/useTopology'
@@ -234,6 +234,12 @@ const relDrawerFieldRows = computed(() => {
     alias: f.alias,
     value: data[f.alias] !== undefined && data[f.alias] !== null ? String(data[f.alias]) : '-',
   }))
+})
+
+// 切 Tab 时关闭 Drawer，避免 keep-alive 下状态残留
+onDeactivated(() => {
+  topoDrawerVisible.value = false
+  relDrawerVisible.value = false
 })
 </script>
 
