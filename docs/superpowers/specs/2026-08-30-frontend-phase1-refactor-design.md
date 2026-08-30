@@ -813,3 +813,11 @@ watch(() => props.modelId, async (id) => {
 | AF | Bug | `model-manage/index.vue` 的 `@updated="() => {}"` 空函数，Drawer 内 CRUD 后表格不刷新 | 改为 `@updated="loadModels"` |
 | AG | Moderate | `stores/models.js` 的 `invalidate()` 不返回 `fetchModels()` Promise，调用方无法 await | 添加 `return fetchModels()` |
 | AH | Moderate | `search/index.vue` 的 `store.fetchModels()` 无错误处理，失败时页面静默空白 | 添加 `.catch()` + `ElMessage.error` 提示 |
+
+### Review Round 9：最终审查（1 个修正）
+
+| # | 严重度 | 问题 | 修正 |
+|---|--------|------|------|
+| AI | Low | `search/index.vue` 导入了未使用的 `onMounted` | 移除多余 import |
+
+> **结论**：经过 9 轮 Review（设计 4 轮 + 对齐 1 轮 + Code Review 4 轮），累计修正 33 个问题。所有已知 Bug 已修复，代码库状态健康。
