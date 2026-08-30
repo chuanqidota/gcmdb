@@ -782,3 +782,14 @@ watch(() => props.modelId, async (id) => {
 |---|------|------|
 | Q | InstanceDialogs.vue 包含多余的"新建实例关系"对话框（spec §5.3 明确该对话框应在 InstanceRelationPanel 内部管理） | 删除 InstanceDialogs.vue 中的关系对话框模板、props、emit 及相关函数 |
 | R | InstanceTab.vue 缺少 `onDeactivated` hook（spec §6 风险缓解要求） | 添加 `onDeactivated` 关闭 `topoDrawerVisible` 和 `relDrawerVisible` |
+
+### Review Round 6：Code Review 发现（6 个修正）
+
+| # | 严重度 | 问题 | 修正 |
+|---|--------|------|------|
+| S | Critical | `search/index.vue` 未调用 `store.fetchModels()`，首次访问搜索页所有 Tab 模型列表为空 | 添加 `store.fetchModels()` 调用 |
+| T | Critical | `InstanceRelationPanel.vue` 的 `onTabChange` 为空函数，Tab 切换不加载数据；`tab-change-handler` prop 未声明 | 声明 `tabChangeHandler` prop，`onTabChange` 内调用该 handler |
+| U | Moderate | `ConditionBuilder.vue`（共享组件）从 `views/instance/composables/` 导入 OPERATORS，依赖方向错误 | OPERATORS 移至 `utils/conditionBuilder.js`，ConditionBuilder 和 useConditionBuilder 均从 utils 导入 |
+| V | Moderate | `useConditionBuilder.buildWhere()` 对 conditions 数组原地排序，触发不必要的 reactive 更新 | 改为 `[...conds].sort()` 创建副本后再排序 |
+| W | Low | `ModelDetailDrawer.loadRelationOptions` 绕过 store 直接调用 `listModel({limit:1000})` | 保持现状（保守方案，spec §Step 6 已说明） |
+| X | Low | `useInstance.js` 中 `loadInstRelations` 与 `loadRelDrawerRelations` 逻辑重复 | 记录为后续优化项（不影响功能） |
