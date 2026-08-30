@@ -775,3 +775,10 @@ watch(() => props.modelId, async (id) => {
 | N | InstanceRelationPanel `onExpandChange` 归属不明确 | 明确：parent 处理展开事件触发初始加载，子组件接管后续 CRUD |
 | O | typo "send 的样式" | 修正为 "带走的样式" |
 | P | ModelDetailDrawer `loadRelationOptions` 可优化 | 保守方案：暂保持调用内部 API，后续可改为读 store |
+
+### Review Round 5：实现与设计文档对齐（2 个修正）
+
+| # | 问题 | 修正 |
+|---|------|------|
+| Q | InstanceDialogs.vue 包含多余的"新建实例关系"对话框（spec §5.3 明确该对话框应在 InstanceRelationPanel 内部管理） | 删除 InstanceDialogs.vue 中的关系对话框模板、props、emit 及相关函数 |
+| R | InstanceTab.vue 缺少 `onDeactivated` hook（spec §6 风险缓解要求） | 添加 `onDeactivated` 关闭 `topoDrawerVisible` 和 `relDrawerVisible` |
