@@ -1,5 +1,6 @@
 import { ref, reactive, computed } from 'vue'
 import { getModelDetail, searchInstance, getInstanceTopology } from '../../../api/search'
+import { buildWhere } from '../../../utils/conditionBuilder'
 
 export function useInstance(allModels) {
   const inst = ref({
@@ -147,37 +148,9 @@ export function useInstance(allModels) {
     if (!m) return
     inst.value.loading = true
     try {
-      const where = []
-      const group1 = []
-      const orGroups = {}
+      const where = buildWhere(inst.value.conditions)
       if (inst.value.globalSearch) {
-        group1.push({ search: inst.value.globalSearch })
-      }
-      for (const c of inst.value.conditions) {
-        if (!c.op || c.val === '' || c.val === undefined) continue
-        let cond = null
-        if (c.op === 'search') {
-          cond = { search: c.val }
-        } else if (!c.field) {
-          continue
-        } else if (c.op === 'in') {
-          const vals = c.val.split(',').map(v => v.trim()).filter(Boolean)
-          if (vals.length) cond = { in: { [c.field]: vals } }
-        } else {
-          cond = { [c.op]: { [c.field]: c.val } }
-        }
-        if (!cond) continue
-        const g = c.group || 1
-        if (g === 1) {
-          group1.push(cond)
-        } else {
-          if (!orGroups[g]) orGroups[g] = []
-          orGroups[g].push(cond)
-        }
-      }
-      where.push(...group1)
-      for (const g of Object.keys(orGroups)) {
-        if (orGroups[g].length) where.push({ or: orGroups[g] })
+        where.unshift({ search: inst.value.globalSearch })
       }
       const body = {
         model: m.alias,

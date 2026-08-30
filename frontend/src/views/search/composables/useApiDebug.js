@@ -4,6 +4,7 @@ import { getModelDetail } from '../../../api/search'
 import { listSearchDirectSql } from '../../../api/searchDirectSql'
 import openapiRequest from '../../../api/openapiRequest'
 import { formatJson } from '../../../utils/format'
+import { buildWhere } from '../../../utils/conditionBuilder'
 
 export function useApiDebug(allModels) {
   const apiSavedSqls = ref([])
@@ -178,38 +179,9 @@ export function useApiDebug(allModels) {
     }
   })
 
-  const buildWhereClause = (conditions) => {
-    const group1 = []
-    const orGroups = {}
-    for (const c of conditions) {
-      if (!(c.field || c.op === 'search') || !c.op || !c.value) continue
-      let cond = null
-      if (c.op === 'search') {
-        cond = { search: c.value }
-      } else if (c.op === 'in') {
-        cond = { in: { [c.field]: c.value.split(',').map(s => s.trim()) } }
-      } else {
-        cond = { [c.op]: { [c.field]: c.value } }
-      }
-      if (!cond) continue
-      const g = c.group || 1
-      if (g === 1) {
-        group1.push(cond)
-      } else {
-        if (!orGroups[g]) orGroups[g] = []
-        orGroups[g].push(cond)
-      }
-    }
-    const where = [...group1]
-    for (const g of Object.keys(orGroups)) {
-      if (orGroups[g].length) where.push({ or: orGroups[g] })
-    }
-    return where
-  }
-
   const addApiOrGroup = () => {
     const maxGroup = apiConditions.value.reduce((max, c) => Math.max(max, c.group || 1), 0)
-    apiConditions.value.push({ group: maxGroup + 1, field: '', op: 'eq', value: '' })
+    apiConditions.value.push({ group: maxGroup + 1, field: '', op: 'eq', val: '' })
   }
 
   const sortedApiIndices = computed(() => {
@@ -222,7 +194,7 @@ export function useApiDebug(allModels) {
     for (const p of params) {
       const val = paramValues[p.key]
       if (p.type === 'condition-builder') {
-        const where = buildWhereClause(conditions)
+        const where = buildWhere(conditions)
         if (where.length) qs.set('where', JSON.stringify(where))
       } else if (p.type === 'multi-select') {
         if (val?.length) qs.set(p.key, val.join(','))
@@ -242,7 +214,7 @@ export function useApiDebug(allModels) {
     for (const p of ep.params) {
       const val = paramValues[p.key]
       if (p.type === 'condition-builder') {
-        const where = buildWhereClause(conditions)
+        const where = buildWhere(conditions)
         if (where.length) {
           if (!body.__condition) body.__condition = {}
           body.__condition.where = where
