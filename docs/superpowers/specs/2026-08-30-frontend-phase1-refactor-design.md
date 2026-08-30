@@ -804,3 +804,12 @@ watch(() => props.modelId, async (id) => {
 | AB | Moderate | `handleDeleteGroup` 缺少 `store.invalidate()`，其他写操作都有 | 添加 `store.invalidate()` |
 | AC | Moderate | `ModelDetailDrawer` watch 中 `Promise.all` 无 try/catch，任一 API 失败导致整个 drawer 加载崩溃 | 添加 try/catch |
 | AD | Moderate | `model-manage` onMounted 的 `Promise.all` 无 try/catch，store.fetchModels 失败导致其他成功数据被丢弃 | 添加 try/catch |
+
+### Review Round 8：第三轮 Code Review（4 个修正）
+
+| # | 严重度 | 问题 | 修正 |
+|---|--------|------|------|
+| AE | Bug | `instance/index.vue` 的 `@relations-updated="loadRelations(row)"` 立即求值返回 Promise，handler 永远不触发 | 改为 `@relations-updated="() => loadRelations(row)"` |
+| AF | Bug | `model-manage/index.vue` 的 `@updated="() => {}"` 空函数，Drawer 内 CRUD 后表格不刷新 | 改为 `@updated="loadModels"` |
+| AG | Moderate | `stores/models.js` 的 `invalidate()` 不返回 `fetchModels()` Promise，调用方无法 await | 添加 `return fetchModels()` |
+| AH | Moderate | `search/index.vue` 的 `store.fetchModels()` 无错误处理，失败时页面静默空白 | 添加 `.catch()` + `ElMessage.error` 提示 |
