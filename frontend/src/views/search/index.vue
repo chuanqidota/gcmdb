@@ -26,7 +26,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useModelsStore } from '../../stores/models'
 import FulltextTab from './tabs/FulltextTab.vue'
 import InstanceTab from './tabs/InstanceTab.vue'
@@ -35,6 +35,8 @@ import ApiDebugTab from './tabs/ApiDebugTab.vue'
 import LlmSearchTab from './tabs/LlmSearchTab.vue'
 
 const store = useModelsStore()
+store.fetchModels()
+
 const allModels = computed(() => store.models)
 const allModelGroups = computed(() => store.groups)
 const allRelationTypes = computed(() => store.relationTypes)

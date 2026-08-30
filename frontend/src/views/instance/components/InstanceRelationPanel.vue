@@ -118,6 +118,7 @@ const props = defineProps({
   currentModel: { type: Object, default: null },
   modelRelations: { type: Array, default: () => [] },
   allModels: { type: Array, default: () => [] },
+  tabChangeHandler: { type: Function, default: null },
 })
 
 const emit = defineEmits(['relations-updated'])
@@ -215,7 +216,9 @@ function toggleSelectAll(checked) {
 
 // Tab 切换
 function onTabChange(modelId) {
-  // 由父组件通过 composable 的 handleTabChange 处理
+  if (props.tabChangeHandler) {
+    props.tabChangeHandler(props.instanceId, modelId)
+  }
 }
 
 // 删除单条关系

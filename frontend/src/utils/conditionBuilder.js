@@ -1,3 +1,17 @@
+export const OPERATORS = [
+  { label: '=', value: 'eq' },
+  { label: '!=', value: 'ne' },
+  { label: '>', value: 'gt' },
+  { label: '>=', value: 'ge' },
+  { label: '<', value: 'lt' },
+  { label: '<=', value: 'le' },
+  { label: '包含', value: 'contains' },
+  { label: '开头是', value: 'startswith' },
+  { label: '结尾是', value: 'endswith' },
+  { label: '在列表', value: 'in' },
+  { label: '模糊搜索', value: 'search' },
+]
+
 /**
  * 将条件数组转换为后端 where 查询格式
  *

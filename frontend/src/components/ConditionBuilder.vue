@@ -61,7 +61,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Delete } from '@element-plus/icons-vue'
-import { OPERATORS } from '../views/instance/composables/useConditionBuilder'
+import { OPERATORS } from '../utils/conditionBuilder'
 
 const props = defineProps({
   conditions: { type: Array, required: true },
